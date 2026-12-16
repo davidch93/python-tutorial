@@ -1,0 +1,15 @@
+#!/bin/sh
+# Compiles every script and runs the tests, if there are any, on Python 3.13 in a container. Downloads stay in the
+# tutorial-cache volume.
+set -eu
+cd "$(dirname "$0")"
+exec docker run --rm -v "$PWD":/work -w /work -v tutorial-cache:/cache \
+  -e PIP_CACHE_DIR=/cache/pip -e PIP_ROOT_USER_ACTION=ignore -e PIP_DISABLE_PIP_VERSION_CHECK=1 \
+  -e PYTHONPYCACHEPREFIX=/tmp/pycache \
+  python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 \
+  sh -euc '
+    if [ -f requirements.txt ]; then pip install -q -r requirements.txt; fi
+    pip install -q pytest==9.2.0
+    python -m compileall -q .
+    python -m pytest -q -p no:cacheprovider || [ $? -eq 5 ] # 5: no tests
+  '
