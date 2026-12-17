@@ -11,7 +11,7 @@ DELAY = 0.05
 def test_pool_example_prints_and_returns(name, capsys):
     module = load('concurrent-future', name)
     start = time.monotonic()
-    result = module.main(DELAY)
+    result = module.main(DELAY, wait=DELAY * 6)
     assert time.monotonic() - start < 5
     assert result == 'hello'
     lines = capsys.readouterr().out.splitlines()
