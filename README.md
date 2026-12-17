@@ -13,7 +13,7 @@ Each folder is a topic with small scripts.
 | --- | --- |
 | `concurrent-future` | `concurrent.futures`: thread and process pools, and waiting for results |
 | `csv` | Reading and writing CSV files with the `csv` module |
-| `db-api` | Connecting to Presto through the DB-API |
+| `db-api` | Connecting to Trino through the DB-API |
 | `googlesheet-api` | Reading and writing Google Sheets with the Sheets API |
 
 ## Running
