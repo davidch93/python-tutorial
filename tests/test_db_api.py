@@ -1,3 +1,5 @@
+import getpass
+
 from helpers import load
 
 
@@ -31,3 +33,12 @@ def test_lists_tables_without_a_server(monkeypatch, capsys):
     assert cursor.queries == ['show tables']
     assert cursor.closed
     assert (seen['host'], seen['port']) == ('localhost', 8080)
+    assert (seen['catalog'], seen['schema']) == ('hive', 'default')
+    assert seen['user'] == getpass.getuser()
+
+
+def test_catalog_and_schema_can_be_overridden(monkeypatch):
+    monkeypatch.setenv('TRINO_CATALOG', 'tpch')
+    monkeypatch.setenv('TRINO_SCHEMA', 'tiny')
+    config = load('db-api', 'trino-connection').configTrino
+    assert (config['catalog'], config['schema']) == ('tpch', 'tiny')
