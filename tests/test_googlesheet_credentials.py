@@ -1,0 +1,85 @@
+import datetime
+
+import pytest
+from google.auth.exceptions import RefreshError
+from google.oauth2.credentials import Credentials
+
+from helpers import load
+
+SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
+
+
+@pytest.fixture
+def module():
+    return load('googlesheet-api', 'googlesheet_credentials')
+
+
+def make_credentials(token, expiry):
+    return Credentials(token=token, refresh_token='refresh', token_uri='https://example.invalid/token',
+                       client_id='id', client_secret='secret', scopes=SCOPES, expiry=expiry)
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)  # google-auth uses naive UTC
+
+
+def store(path, credentials):
+    path.write_text(credentials.to_json())
+
+
+def no_sign_in(*args):
+    raise AssertionError('must not sign in')
+
+
+def test_valid_stored_token_is_used(module, tmp_path, monkeypatch):
+    token_file = tmp_path / 'token.json'
+    store(token_file, make_credentials('good', now() + datetime.timedelta(hours=1)))
+    monkeypatch.setattr(module, '_sign_in', no_sign_in)
+
+    credentials = module.get_credentials(tmp_path / 'client_secret.json', token_file)
+
+    assert credentials.token == 'good'
+
+
+def test_expired_token_is_refreshed_and_stored(module, tmp_path, monkeypatch):
+    token_file = tmp_path / 'token.json'
+    store(token_file, make_credentials('old', now() - datetime.timedelta(hours=1)))
+    monkeypatch.setattr(module, '_sign_in', no_sign_in)
+
+    def refresh(self, request):
+        self.token = 'new'
+        self.expiry = now() + datetime.timedelta(hours=1)
+
+    monkeypatch.setattr(Credentials, 'refresh', refresh)
+
+    credentials = module.get_credentials(tmp_path / 'client_secret.json', token_file)
+
+    assert credentials.token == 'new'
+    assert '"new"' in token_file.read_text()
+
+
+def test_failed_refresh_signs_in_again(module, tmp_path, monkeypatch):
+    token_file = tmp_path / 'token.json'
+    store(token_file, make_credentials('old', now() - datetime.timedelta(hours=1)))
+
+    def refresh(self, request):
+        raise RefreshError('revoked')
+
+    monkeypatch.setattr(Credentials, 'refresh', refresh)
+    signed_in = make_credentials('signed-in', now() + datetime.timedelta(hours=1))
+    secret_file = tmp_path / 'client_secret.json'
+    monkeypatch.setattr(module, '_sign_in', lambda path: signed_in if path == secret_file else None)
+
+    credentials = module.get_credentials(secret_file, token_file)
+
+    assert credentials is signed_in
+    assert '"signed-in"' in token_file.read_text()
+
+
+def test_no_token_signs_in(module, tmp_path, monkeypatch):
+    signed_in = make_credentials('signed-in', now() + datetime.timedelta(hours=1))
+    monkeypatch.setattr(module, '_sign_in', lambda path: signed_in)
+    token_file = tmp_path / 'token.json'
+
+    assert module.get_credentials(tmp_path / 'client_secret.json', token_file) is signed_in
+    assert token_file.exists()
