@@ -1,3 +1,4 @@
+import getpass
 import os
 
 from trino import dbapi
@@ -5,13 +6,11 @@ from trino import dbapi
 configTrino = {
     'host': 'localhost',
     'port': 8080,
-    'user': 'trino'
+    'user': getpass.getuser(),
+    # PyHive connected to hive.default unless told otherwise. TRINO_CATALOG and TRINO_SCHEMA override them.
+    'catalog': os.environ.get('TRINO_CATALOG') or 'hive',
+    'schema': os.environ.get('TRINO_SCHEMA') or 'default'
 }
-
-# `show tables` needs a catalog and schema on Trino. They are only set when asked for.
-for _env, _key in (('TRINO_CATALOG', 'catalog'), ('TRINO_SCHEMA', 'schema')):
-    if os.environ.get(_env):
-        configTrino[_key] = os.environ[_env]
 
 
 def main():

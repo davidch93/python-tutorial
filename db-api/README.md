@@ -14,5 +14,5 @@ Wait until `docker logs trino` prints `SERVER STARTED`. Stop it with `docker sto
 pip install -r requirements.txt
 TRINO_CATALOG=tpch TRINO_SCHEMA=tiny python db-api/trino-connection.py
 ```
-The script connects to `localhost:8080`. Trino needs a catalog and schema for `show tables`; they are only set when
-`TRINO_CATALOG` and `TRINO_SCHEMA` are given.
+The script connects to `localhost:8080`, catalog `hive`, schema `default`, as the OS user, like the PyHive version
+did. The stock Trino image has no `hive` catalog, so set `TRINO_CATALOG` and `TRINO_SCHEMA` as above to override them.
