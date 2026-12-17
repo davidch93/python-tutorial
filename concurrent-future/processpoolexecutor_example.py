@@ -2,19 +2,20 @@ from concurrent.futures import ProcessPoolExecutor
 from time import sleep
 
 
-def return_after_5_secs(message):
-    sleep(5)
+def return_after_5_secs(message, delay=5):
+    sleep(delay)
     return message
 
 
-def main():
+def main(delay=5):
     # The ProcessPoolExecutor for CPU intensive tasks.
-    pool = ProcessPoolExecutor(3)
-    future = pool.submit(return_after_5_secs, "hello")
-    print(future.done())
-    sleep(5)
-    print(future.done())
-    print("Result: " + future.result())
+    with ProcessPoolExecutor(3) as pool:
+        future = pool.submit(return_after_5_secs, "hello", delay)
+        print(future.done())
+        sleep(delay)
+        print(future.done())
+        print("Result: " + future.result())
+    return future.result()
 
 
 if __name__ == '__main__':

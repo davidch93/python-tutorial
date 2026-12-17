@@ -2,19 +2,20 @@ from concurrent.futures import ThreadPoolExecutor
 from time import sleep
 
 
-def return_after_5_secs(message):
-    sleep(5)
+def return_after_5_secs(message, delay=5):
+    sleep(delay)
     return message
 
 
-def main():
+def main(delay=5):
     # The ThreadPoolExecutor is better suited for network operations or I/O.
-    pool = ThreadPoolExecutor(3)
-    future = pool.submit(return_after_5_secs, "hello")
-    print(future.done())
-    sleep(5)
-    print(future.done())
-    print(future.result())
+    with ThreadPoolExecutor(3) as pool:
+        future = pool.submit(return_after_5_secs, "hello", delay)
+        print(future.done())
+        sleep(delay)
+        print(future.done())
+        print(future.result())
+    return future.result()
 
 
 if __name__ == '__main__':

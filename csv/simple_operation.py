@@ -1,4 +1,6 @@
 import csv
+import os
+import tempfile
 
 
 def read(filepath, delimiter, quotechar):
@@ -9,17 +11,19 @@ def read(filepath, delimiter, quotechar):
 
 
 def write(filepath, delimiter, quotechar, data):
-    with open(filepath, 'w') as csv_file:
+    with open(filepath, 'w', newline='') as csv_file:
         writer = csv.writer(csv_file, delimiter=delimiter, quotechar=quotechar)
         writer.writerows(data)
 
 
 if __name__ == '__main__':
-    filepath = 'dump.csv'
     delimiter = ','
     quotechar = '"'
 
     data = [[1, 'ok'], [2, 'yes']]
-    write(filepath, delimiter, quotechar, data)
+    # Use a temporary folder so that no dump.csv is left behind.
+    with tempfile.TemporaryDirectory() as folder:
+        filepath = os.path.join(folder, 'dump.csv')
+        write(filepath, delimiter, quotechar, data)
 
-    read(filepath, delimiter, quotechar)
+        read(filepath, delimiter, quotechar)
