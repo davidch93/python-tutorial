@@ -1,5 +1,5 @@
-from apiclient import discovery
-from oauth2client.service_account import ServiceAccountCredentials
+from google.oauth2 import service_account
+from googleapiclient import discovery
 
 json_key_file_name = '{0}'.format('key-file.json')
 
@@ -129,9 +129,8 @@ class SpreadsheetService(API):
         print('{0} cells updated.'.format(result.get('updatedCells')))
 
 
-def get_credentials(scopes: list) -> ServiceAccountCredentials:
-    credential = ServiceAccountCredentials.from_json_keyfile_name(json_key_file_name, scopes)
-    return credential
+def get_credentials(scopes: list) -> service_account.Credentials:
+    return service_account.Credentials.from_service_account_file(json_key_file_name, scopes=scopes)
 
 
 def create_example():

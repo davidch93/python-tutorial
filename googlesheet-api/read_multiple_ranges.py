@@ -1,6 +1,4 @@
 import googlesheet_credentials
-import httplib2
-from apiclient import discovery
 
 
 def main():
@@ -9,12 +7,7 @@ def main():
     students in a sample spreadsheet:
     https://docs.google.com/spreadsheets/d/${spreadsheet_id}/edit
     """
-    credentials = googlesheet_credentials.get_credentials()
-    http = credentials.authorize(httplib2.Http())
-    discovery_url = 'https://sheets.googleapis.com/$discovery/rest?' \
-                    'version=v4'
-    service = discovery.build('sheets', 'v4', http=http,
-                              discoveryServiceUrl=discovery_url)
+    service = googlesheet_credentials.build_service()
 
     spreadsheet_id = "1wUkMMADvniH31gFWHYVCr397ZkZobvyxd1pXbksIe1s"
     range_name = ['Sheet1!A4:C18', 'Sheet1!A20:C45']

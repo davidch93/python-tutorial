@@ -105,3 +105,8 @@ venv.bak/
 
 # IntelliJ
 .idea/*
+
+# Google credentials and stored tokens
+client_secret.json
+key-file.json
+token.json
