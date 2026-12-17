@@ -83,3 +83,17 @@ def test_no_token_signs_in(module, tmp_path, monkeypatch):
 
     assert module.get_credentials(tmp_path / 'client_secret.json', token_file) is signed_in
     assert token_file.exists()
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_stored_token_is_private(module, tmp_path, monkeypatch, existing):
+    token_file = tmp_path / 'token.json'
+    if existing:
+        token_file.write_text('{}')
+        token_file.chmod(0o644)
+    signed_in = make_credentials('signed-in', now() + datetime.timedelta(hours=1))
+    monkeypatch.setattr(module, '_sign_in', lambda path: signed_in)
+
+    module.get_credentials(tmp_path / 'client_secret.json', token_file)
+
+    assert token_file.stat().st_mode & 0o777 == 0o600

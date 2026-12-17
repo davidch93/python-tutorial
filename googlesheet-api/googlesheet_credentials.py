@@ -1,3 +1,4 @@
+import os
 import pathlib
 
 from google.auth.exceptions import RefreshError
@@ -17,6 +18,14 @@ def _sign_in(client_secret_file):
     """Sign in once in the browser."""
     flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_file), SCOPES)
     return flow.run_local_server(port=0)
+
+
+def _store(token_file, credentials):
+    """Write the token readable by the owner only, also when the file already exists with a wider mode."""
+    fd = os.open(token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        os.fchmod(f.fileno(), 0o600)
+        f.write(credentials.to_json())
 
 
 def get_credentials(client_secret_file=CLIENT_SECRET_FILE, token_file=TOKEN_FILE):
@@ -46,7 +55,7 @@ def get_credentials(client_secret_file=CLIENT_SECRET_FILE, token_file=TOKEN_FILE
 
     if credentials is None:
         credentials = _sign_in(client_secret_file)
-    token_file.write_text(credentials.to_json())
+    _store(token_file, credentials)
     print('Storing credentials to ' + str(token_file))
     return credentials
 
