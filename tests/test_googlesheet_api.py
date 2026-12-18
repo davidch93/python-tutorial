@@ -1,4 +1,5 @@
 """Tests the request each Google Sheets script sends, with a fake HTTP layer under the real googleapiclient."""
+import argparse
 import importlib
 import json
 from urllib.parse import parse_qs, unquote, urlparse
@@ -12,6 +13,9 @@ from python_tutorial.googlesheet_api import common, googlesheet_credentials
 SHEET = '1wUkMMADvniH31gFWHYVCr397ZkZobvyxd1pXbksIe1s'
 URL = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/edit#gid=0'
 VALUES = [['A1', 'B1', 'C1'], ['A2', 'B2', 'C2'], ['A3', 'B3', 'C3']]
+
+
+REAL_BUILD = discovery.build
 
 
 class Fake:
@@ -33,10 +37,8 @@ class Fake:
 def install(monkeypatch, responses):
     """Make every service the scripts build use the fake HTTP layer, offline (the discovery documents are bundled)."""
     fake = Fake(responses)
-    real_build = discovery.build
-
     def build(service, version, **kwargs):
-        return real_build(service, version, http=fake.http, static_discovery=True)
+        return REAL_BUILD(service, version, http=fake.http, static_discovery=True)
 
     def no_credentials(*args, **kwargs):
         raise AssertionError('must not sign in')
@@ -69,7 +71,7 @@ def test_spreadsheet_is_an_id_or_a_url(value):
 
 @pytest.mark.parametrize('value', ['', 'https://example.com/d/abc', 'not an id!'])
 def test_spreadsheet_rejects_other_values(value):
-    with pytest.raises(Exception):
+    with pytest.raises(argparse.ArgumentTypeError):
         common.spreadsheet_id(value)
 
 
@@ -98,7 +100,9 @@ def test_write_single_range(monkeypatch, capsys):
 
 def test_write_columns_dimension(monkeypatch):
     req = only(run('write_single_range_with_columns_dimension', monkeypatch, [{'updatedCells': 9}], SHEET))
+    assert req['method'] == 'PUT'
     assert req['path'] == values_path('Sheet1!A47:C49')
+    assert req['query']['valueInputOption'] == ['USER_ENTERED']
     assert req['body'] == {'majorDimension': 'COLUMNS',
                            'values': [['A1', 'A2', 'A3'], ['B1', 'B2', 'B3'], ['C1', 'C2', 'C3']]}
 
@@ -107,7 +111,27 @@ def test_write_with_formula(monkeypatch):
     req = only(run('write_with_formula', monkeypatch, [{'updatedCells': 12}], SHEET))
     assert req['path'] == values_path('Sheet1!A47:D49')
     assert req['query']['valueInputOption'] == ['USER_ENTERED']
-    assert req['body']['values'][0] == ['A1', 100, 400, '=ABS(B47-C47)']
+    assert req['body'] == {'values': [['A1', 100, 400, '=ABS(B47-C47)'],
+                                      ['A2', 200, 100, '=ABS(B48-C48)'],
+                                      ['A3', 300, 500, '=ABS(B49-C49)']]}
+
+
+@pytest.mark.parametrize('name, response', [
+    ('write_single_range', {'updatedCells': 1}),
+    ('write_single_range_with_columns_dimension', {'updatedCells': 1}),
+    ('write_with_formula', {'updatedCells': 1}),
+    ('read_single_range', {}),
+])
+def test_range_argument(name, response, monkeypatch):
+    req = only(run(name, monkeypatch, [response], SHEET, 'Other!B2:D4'))
+    assert req['path'] == values_path('Other!B2:D4')
+
+
+def test_read_short_rows_and_empty_range(monkeypatch, capsys):
+    run('read_single_range', monkeypatch, [{'values': [['a', 'b'], ['c']]}], SHEET)
+    assert capsys.readouterr().out == 'a, b, \nc, , \n'
+    run('read_multiple_ranges', monkeypatch, [{'valueRanges': [{}, {'values': [['x']]}]}], SHEET)
+    assert capsys.readouterr().out == "-----Value Range: {}\n-----Value Range: {'values': [['x']]}\nx, \n"
 
 
 def test_write_multiple_ranges(monkeypatch, capsys):
@@ -167,6 +191,12 @@ def test_conditional_format(monkeypatch, capsys):
             'index': 0}},
     ]
     assert capsys.readouterr().out == '1 cells updated.\n'
+
+
+@pytest.mark.parametrize('name', ['conditional_format', 'edit_cell_borders'])
+def test_sheet_id_argument(name, monkeypatch):
+    (request,) = batch_update(name, monkeypatch, '5')[:1]
+    assert json.dumps(request).count('"sheetId": 5') == 1
 
 
 def test_date_format(monkeypatch):
