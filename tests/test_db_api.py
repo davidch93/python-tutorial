@@ -1,6 +1,7 @@
 import getpass
+import importlib
 
-from helpers import load
+from python_tutorial.db_api import trino_connection
 
 
 class FakeCursor:
@@ -19,7 +20,7 @@ class FakeCursor:
 
 
 def test_lists_tables_without_a_server(monkeypatch, capsys):
-    module = load('db-api', 'trino-connection')
+    module = importlib.reload(trino_connection)
     cursor = FakeCursor()
     seen = {}
 
@@ -40,5 +41,5 @@ def test_lists_tables_without_a_server(monkeypatch, capsys):
 def test_catalog_and_schema_can_be_overridden(monkeypatch):
     monkeypatch.setenv('TRINO_CATALOG', 'tpch')
     monkeypatch.setenv('TRINO_SCHEMA', 'tiny')
-    config = load('db-api', 'trino-connection').configTrino
+    config = importlib.reload(trino_connection).configTrino
     assert (config['catalog'], config['schema']) == ('tpch', 'tiny')

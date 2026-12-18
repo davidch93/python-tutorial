@@ -1,4 +1,4 @@
-import googlesheet_credentials
+from python_tutorial.googlesheet_api import googlesheet_credentials
 
 
 def main():
@@ -10,22 +10,24 @@ def main():
     service = googlesheet_credentials.build_service()
 
     spreadsheet_id = '1wUkMMADvniH31gFWHYVCr397ZkZobvyxd1pXbksIe1s'
-    range_name = 'Sheet1!A47:D49'
+    range_name = 'Sheet1!A47:C49'
 
     values = [
-        ['A1', 100, 400, '=ABS(B47-C47)'],
-        ['A2', 200, 100, '=ABS(B48-C48)'],
-        ['A3', 300, 500, '=ABS(B49-C49)']
+        ['A1', 'B1', 'C1'],
+        ['A2', 'B2', 'C2'],
+        ['A3', 'B3', 'C3']
     ]
     value_input_option = 'USER_ENTERED'
     body = {
         'values': values
     }
 
-    result = service.spreadsheets().values().update(
+    result = service.spreadsheets().values().append(
         spreadsheetId=spreadsheet_id, range=range_name,
         valueInputOption=value_input_option, body=body).execute()
-    print('{0} cells updated.'.format(result.get('updatedCells')))
+    print('{0} cells updated.'.format(result
+                                      .get('updates')
+                                      .get('updatedCells')))
 
 
 if __name__ == '__main__':

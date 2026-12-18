@@ -1,4 +1,4 @@
-import googlesheet_credentials
+from python_tutorial.googlesheet_api import googlesheet_credentials
 
 
 def main():
@@ -13,14 +13,12 @@ def main():
     range_name = 'Sheet1!A47:C49'
 
     values = [
-        ['A1', 'A2', 'A3'],
-        ['B1', 'B2', 'B3'],
-        ['C1', 'C2', 'C3']
+        ['A1', 'B1', 'C1'],
+        ['A2', 'B2', 'C2'],
+        ['A3', 'B3', 'C3']
     ]
-    major_dimension = 'COLUMNS'
     value_input_option = 'USER_ENTERED'
     body = {
-        'majorDimension': major_dimension,
         'values': values
     }
 

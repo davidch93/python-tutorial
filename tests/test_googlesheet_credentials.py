@@ -4,14 +4,14 @@ import pytest
 from google.auth.exceptions import RefreshError
 from google.oauth2.credentials import Credentials
 
-from helpers import load
+from python_tutorial.googlesheet_api import googlesheet_credentials
 
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
 
 
 @pytest.fixture
 def module():
-    return load('googlesheet-api', 'googlesheet_credentials')
+    return googlesheet_credentials
 
 
 def make_credentials(token, expiry):

@@ -1,4 +1,4 @@
-import googlesheet_credentials
+from python_tutorial.googlesheet_api import googlesheet_credentials
 
 
 def main():
@@ -17,15 +17,23 @@ def main():
         ['A2', 'B2', 'C2'],
         ['A3', 'B3', 'C3']
     ]
+    data = [
+        {
+            'range': range_name,
+            'values': values
+        }
+        # Additional ranges to update
+    ]
+
     value_input_option = 'USER_ENTERED'
     body = {
-        'values': values
+        'valueInputOption': value_input_option,
+        'data': data
     }
 
-    result = service.spreadsheets().values().update(
-        spreadsheetId=spreadsheet_id, range=range_name,
-        valueInputOption=value_input_option, body=body).execute()
-    print('{0} cells updated.'.format(result.get('updatedCells')))
+    result = service.spreadsheets().values().batchUpdate(
+        spreadsheetId=spreadsheet_id, body=body).execute()
+    print('Total {0} cells updated.'.format(result.get('totalUpdatedCells')))
 
 
 if __name__ == '__main__':

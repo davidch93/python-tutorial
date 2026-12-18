@@ -1,0 +1,24 @@
+[project]
+name = "python-tutorial"
+version = "0.1.0"
+description = "Small Python 3 example scripts, one subpackage per topic"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "google-api-python-client==2.204.1",
+    "google-auth==2.63.7",
+    "google-auth-oauthlib==1.6.0",
+    "trino==0.341.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
