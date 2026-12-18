@@ -1,17 +1,18 @@
-from python_tutorial.googlesheet_api import googlesheet_credentials
+from python_tutorial.googlesheet_api import common, googlesheet_credentials
 
 
-def main():
+def main(argv=None):
     """Shows basic usage of the Sheets API.
     Creates a Sheets API service object and prints the names and majors of
     students in a sample spreadsheet:
     https://docs.google.com/spreadsheets/d/${spreadsheet_id}/edit
     """
+    args = common.parse_args(__doc__, argv, sheet_id=True)
     service = googlesheet_credentials.build_service()
 
-    spreadsheet_id = '13GwLnie990w-mkR4d8x0yeFvCa-o1Tp7Ro8gE4Ag-d0'
+    spreadsheet_id = args.spreadsheet
     my_range = {
-        'sheetId': 0,
+        'sheetId': args.sheet_id,
         'startRowIndex': 1,
         'endRowIndex': 10,
         'startColumnIndex': 0,
