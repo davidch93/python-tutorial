@@ -22,3 +22,8 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Never pack credentials, wherever they end up under src/.
+[tool.uv.build-backend]
+source-exclude = ["**/client_secret.json", "**/key-file.json", "**/token.json"]
+wheel-exclude = ["**/client_secret.json", "**/key-file.json", "**/token.json"]

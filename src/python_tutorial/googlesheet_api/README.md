@@ -8,7 +8,7 @@ Python command-line application that makes requests to the Google Sheets API.
 
 
 ## Run a script
-Put the credential files described in the root `README.md` in this folder, then run a script from the repository
+Put the credential files in `credentials/` at the repository root as the root `README.md` describes, then run a script from the repository
 root, for example:
 ```sh
 uv run python -m python_tutorial.googlesheet_api.read_single_range

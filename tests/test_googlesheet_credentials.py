@@ -1,4 +1,5 @@
 import datetime
+import pathlib
 
 import pytest
 from google.auth.exceptions import RefreshError
@@ -93,6 +94,23 @@ def test_stored_token_is_private(module, tmp_path, monkeypatch, existing):
         token_file.chmod(0o644)
     signed_in = make_credentials('signed-in', now() + datetime.timedelta(hours=1))
     monkeypatch.setattr(module, '_sign_in', lambda path: signed_in)
+
+    module.get_credentials(tmp_path / 'client_secret.json', token_file)
+
+    assert token_file.stat().st_mode & 0o777 == 0o600
+
+
+def test_credentials_are_outside_the_package(module):
+    package = pathlib.Path(module.__file__).resolve().parent.parent
+    for path in (module.CLIENT_SECRET_FILE, module.TOKEN_FILE):
+        assert not path.is_relative_to(package)
+        assert not path.is_relative_to(package.parent)  # nothing under src/
+
+
+def test_token_directory_is_created(module, tmp_path, monkeypatch):
+    signed_in = make_credentials('signed-in', now() + datetime.timedelta(hours=1))
+    monkeypatch.setattr(module, '_sign_in', lambda path: signed_in)
+    token_file = tmp_path / 'credentials' / 'token.json'
 
     module.get_credentials(tmp_path / 'client_secret.json', token_file)
 

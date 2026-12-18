@@ -8,9 +8,10 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient import discovery
 
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
-HERE = pathlib.Path(__file__).resolve().parent
-CLIENT_SECRET_FILE = HERE / 'client_secret.json'
-TOKEN_FILE = HERE / 'token.json'
+# Credentials live in `credentials/` at the repository root, outside `src/`, so that no build can pack them.
+CREDENTIALS_DIR = pathlib.Path(__file__).resolve().parents[3] / 'credentials'
+CLIENT_SECRET_FILE = CREDENTIALS_DIR / 'client_secret.json'
+TOKEN_FILE = CREDENTIALS_DIR / 'token.json'
 DISCOVERY_URL = 'https://sheets.googleapis.com/$discovery/rest?version=v4'
 
 
@@ -22,6 +23,7 @@ def _sign_in(client_secret_file):
 
 def _store(token_file, credentials):
     """Write the token readable by the owner only, also when the file already exists with a wider mode."""
+    pathlib.Path(token_file).parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w') as f:
         os.fchmod(f.fileno(), 0o600)
