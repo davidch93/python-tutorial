@@ -20,7 +20,7 @@ def spreadsheet_id(value):
 def make_parser(description, range_name=None, range_names=None, sheet_id=False):
     """Build the parser of a script.
 
-    The spreadsheet is always the first argument. `range_name` adds one range, `range_names` adds two or more, each
+    The spreadsheet is always the first argument. `range_name` adds one range and `range_names` adds one or more, each
     with the given default, and `sheet_id` adds the `sheetId` of the sheet to format (0 by default).
     """
     parser = argparse.ArgumentParser(description=description)
@@ -39,6 +39,4 @@ def make_parser(description, range_name=None, range_names=None, sheet_id=False):
 def parse_args(description, argv=None, **kwargs):
     """Parse the command line. A missing spreadsheet exits with 2, before any sign-in."""
     args = make_parser(description, **kwargs).parse_args(argv)
-    if 'ranges' in args and not args.ranges:
-        args.ranges = list(kwargs['range_names'])
     return args

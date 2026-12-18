@@ -7,7 +7,7 @@ def main(argv=None):
     students in a sample spreadsheet:
     https://docs.google.com/spreadsheets/d/${spreadsheet_id}/edit
     """
-    args = common.parse_args(__doc__, argv, sheet_id=True)
+    args = common.parse_args(main.__doc__, argv, sheet_id=True)
     service = googlesheet_credentials.build_service()
 
     spreadsheet_id = args.spreadsheet
