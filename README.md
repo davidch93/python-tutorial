@@ -7,26 +7,35 @@ Python is a general-purpose interpreted, interactive, object-oriented, and high-
 2. [Style Guide for Python Code](https://www.python.org/dev/peps/pep-0008/)
 
 ## Examples
-Each folder is a topic with small scripts.
+The examples are one package, `python_tutorial`, in `src/`. Each topic is a subpackage with small scripts.
 
-| Folder | Shows |
+| Package | Shows |
 | --- | --- |
-| `concurrent-future` | `concurrent.futures`: thread and process pools, and waiting for results |
-| `csv` | Reading and writing CSV files with the `csv` module |
-| `db-api` | Connecting to Trino through the DB-API |
-| `googlesheet-api` | Reading and writing Google Sheets with the Sheets API |
+| `python_tutorial.concurrent_future` | `concurrent.futures`: thread and process pools, and waiting for results |
+| `python_tutorial.csv_io` | Reading and writing CSV files with the `csv` module |
+| `python_tutorial.db_api` | Connecting to Trino through the DB-API |
+| `python_tutorial.googlesheet_api` | Reading and writing Google Sheets with the Sheets API |
 
 ## Running
-Run an example from the repository root, for example `python3 csv/simple_operation.py`. Scripts with third-party
-packages need `pip install -r requirements.txt` first.
+The project uses [uv](https://docs.astral.sh/uv/). It reads the Python version from `.python-version` and installs
+the locked dependencies into `.venv` on the first `uv run`. Run an example from the repository root as a module, for
+example:
+
+```sh
+uv run python -m python_tutorial.csv_io.simple_operation
+uv run python -m python_tutorial.concurrent_future.threadpoolexecutor_example
+```
 
 The Google Sheets scripts need credentials that are not in the repository (they are git-ignored). Put each file in
-`googlesheet-api/`:
+`src/python_tutorial/googlesheet_api/`:
 
 - `client_secret.json`: an OAuth client ID of type "Desktop app", downloaded from the Google Cloud console
   (APIs & Services, Credentials). The first run opens the browser to sign in and stores the token in `token.json`.
   Later runs use that token and refresh it when it has expired. If the refresh fails, you sign in again.
-- `key-file.json`: a service account key (JSON), used by `create_googlesheet_with_service_account.py`.
+- `key-file.json`: a service account key (JSON), used by `create_googlesheet_with_service_account`.
 
-Run the check with `./check`. It needs Docker. It compiles every script and runs the tests in `tests/` on Python 3.13.
-CI runs the same check on pushes to `master` and on pull requests.
+Run the check with `./check`. It needs Docker. It runs `uv sync --locked` and the tests in `tests/` on Python 3.13 in
+a container. CI runs the same check on pushes to `master` and on pull requests.
+
+Add a dependency with `uv add <package>` (or `uv add --dev <package>` for a test tool) and commit `pyproject.toml`
+and `uv.lock`.

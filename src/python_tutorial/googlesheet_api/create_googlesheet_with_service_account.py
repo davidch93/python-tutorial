@@ -1,7 +1,9 @@
+import pathlib
+
 from google.oauth2 import service_account
 from googleapiclient import discovery
 
-json_key_file_name = '{0}'.format('key-file.json')
+json_key_file_name = str(pathlib.Path(__file__).resolve().parent / 'key-file.json')
 
 
 class API:

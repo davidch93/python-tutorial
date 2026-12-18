@@ -1,4 +1,4 @@
-import googlesheet_credentials
+from python_tutorial.googlesheet_api import googlesheet_credentials
 
 
 def main():
