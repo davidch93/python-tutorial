@@ -1,3 +1,5 @@
+import argparse
+
 from google.oauth2 import service_account
 from googleapiclient import discovery
 
@@ -78,18 +80,18 @@ class Spreadsheet(API):
                 'type': 'anyone',
             }
             drive.permissions().create(fileId=self.id, body=body).execute()
-        if writers:
+        for email in writers or []:
             body = {
                 'role': 'writer',
                 'type': 'user',
-                'emailAddress': writers,
+                'emailAddress': email,
             }
             drive.permissions().create(fileId=self.id, body=body).execute()
-        if readers:
+        for email in readers or []:
             body = {
                 'role': 'reader',
                 'type': 'user',
-                'emailAddress': readers,
+                'emailAddress': email,
             }
             drive.permissions().create(fileId=self.id, body=body).execute()
 
@@ -135,12 +137,12 @@ def get_credentials(scopes: list) -> service_account.Credentials:
     return service_account.Credentials.from_service_account_file(json_key_file_name, scopes=scopes)
 
 
-def create_example():
+def create_example(title, writers=None, readers=None):
     credentials = get_credentials([
         'https://www.googleapis.com/auth/drive',
         'https://www.googleapis.com/auth/spreadsheets'])
     api = SpreadsheetService(credentials=credentials)
-    return api.create('test1', writers=['david.christianto@mail.com'])
+    return api.create(title, writers=writers, readers=readers)
 
 
 def write_data_example(spreadsheet_id):
@@ -159,6 +161,22 @@ def write_data_example(spreadsheet_id):
     api.write(spreadsheet_id, range_name, body)
 
 
-if __name__ == '__main__':
-    spreadsheet_id = create_example()
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description='Create a spreadsheet with a service account and write sample values to it.')
+    parser.add_argument('title', help='title of the new spreadsheet')
+    parser.add_argument('--writer', action='append', default=[], metavar='EMAIL',
+                        help='share the sheet with this address as writer (can be repeated)')
+    parser.add_argument('--reader', action='append', default=[], metavar='EMAIL',
+                        help='share the sheet with this address as reader (can be repeated)')
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    spreadsheet_id = create_example(args.title, writers=args.writer, readers=args.reader)
     write_data_example(spreadsheet_id)
+
+
+if __name__ == '__main__':
+    main()

@@ -24,6 +24,7 @@ example:
 ```sh
 uv run python -m python_tutorial.csv_io.simple_operation
 uv run python -m python_tutorial.concurrent_future.threadpoolexecutor_example
+uv run python -m python_tutorial.googlesheet_api.read_single_range <spreadsheet ID or URL> [range]
 ```
 
 The Google Sheets scripts need credentials that are not in the repository (`credentials/` is git-ignored). Put each
@@ -34,7 +35,8 @@ them (create the folder with `mkdir credentials`):
   (APIs & Services, Credentials). The first run opens the browser to sign in and stores the token in
   `credentials/token.json` (mode 0600). Later runs use that token and refresh it when it has expired. If the refresh
   fails, you sign in again.
-- `credentials/key-file.json`: a service account key (JSON), used by `create_googlesheet_with_service_account`.
+- `credentials/key-file.json`: a service account key (JSON), used by `create_googlesheet_with_service_account`. See
+  `src/python_tutorial/googlesheet_api/README.md` for the arguments of each script.
 
 Run the check with `./check`. It needs Docker. It runs `uv sync --locked` and the tests in `tests/` on Python 3.13 in
 a container. CI runs the same check on pushes to `master` and on pull requests.
