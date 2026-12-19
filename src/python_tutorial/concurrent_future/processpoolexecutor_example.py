@@ -12,7 +12,8 @@ def main(delay=5, wait=None):
     with ProcessPoolExecutor(3) as pool:
         future = pool.submit(return_after_5_secs, "hello", delay)
         print(future.done())
-        sleep(delay if wait is None else wait)
+        # Wait longer than the task takes, so it is done by the second check.
+        sleep(delay + 2 if wait is None else wait)
         print(future.done())
         print("Result: " + future.result())
     return future.result()
